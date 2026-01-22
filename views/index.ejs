@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify Account Automator v2.0</title>
+  <style>
+    :root {
+      --primary-color: #008060;
+      --bg-color: #f6f6f7;
+      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-color);
+      color: #202223;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .full-width {
+      grid-column: 1 / span 2;
+    }
+
+    h3 {
+      margin-top: 0;
+      color: #1a1c1d;
+      font-size: 1.1rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      margin-top: 10px;
+      border: 1px solid #d2d5d8;
+      border-radius: 8px;
+      padding: 12px;
+      box-sizing: border-box;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .control-panel {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="number"] {
+      padding: 10px;
+      border: 1px solid #d2d5d8;
+      border-radius: 6px;
+      width: 80px;
+    }
+
+    .btn-run {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      flex-grow: 1;
+      transition: opacity 0.2s;
+    }
+
+    .btn-run:disabled {
+      background: #919eab;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      background: #202223;
+      color: #00ff41;
+      padding: 20px;
+      border-radius: 12px;
+      font-family: "Consolas", "Monaco", monospace;
+      min-height: 120px;
+      position: relative;
+    }
+
+    .stats {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #3e4144;
+      padding-bottom: 10px;
+    }
+
+    .stat-item span {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    #logArea {
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .btn-download {
+      background: #2196f3;
+      color: white;
+      text-decoration: none;
+      padding: 12px 24px;
+      display: inline-block;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 15px;
+      box-shadow: 0 4px 6px rgba(33, 150, 243, 0.3);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-left: 10px;
+      background: #eee;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>Shopify Multi-Account Creator</h1>
+      <p>Hệ thống tự động tạo và xác thực tài khoản hàng loạt</p>
+    </header>
+
+    <div class="main-grid">
+      <div class="card">
+        <h3>Danh sách Họ <span class="badge" id="hoCount">0 dòng</span></h3>
+        <textarea id="hoInput" placeholder="Ví dụ:&#10;nguyen&#10;tran&#10;le" oninput="updateCounts()"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Danh sách Tên <span class="badge" id="tenCount">0 dòng</span></h3>
+        <textarea id="tenInput" placeholder="Ví dụ:&#10;an&#10;binh&#10;chi" oninput="updateCounts()"></textarea>
+      </div>
+
+      <div class="card full-width">
+        <div class="control-panel">
+          <div class="input-group">
+            
+            <label><b>Paypal Address:</b></label>
+            <input type="text" id="paypalAddress" placeholder="email@paypal.com" style="width: 200px; padding: 10px; border: 1px solid #d2d5d8; border-radius: 6px;" />
+
+            <label><b>Số lượng:</b></label>
+            <input type="number" id="quantity" value="10" min="1" />
+
+            <label style="margin-left: 20px"><b>Số luồng:</b></label>
+            <input type="number" id="concurrency" value="5" min="1" max="10" />
+
+            <label>Số lần thử lại tối đa/nick:</label>
+            <input type="number" id="maxRetries" value="3" min="1" max="10" />
+
+            <label style="margin-left: 20px; display: flex; align-items: center; cursor: pointer;">
+              <input type="checkbox" id="headlessCheck" style="margin-right: 5px;">
+              <b>Chạy ngầm (Headless)</b>
+            </label>
+          </div>
+          <button class="btn-run" id="startBtn" onclick="startProcess()">BẮT ĐẦU CHẠY</button>
+        </div>
+      </div>
+
+      <div class="card full-width status-box">
+        <div class="stats">
+          <div class="stat-item">Thành công: <span id="successCount" style="color: #00ff41; font-size: 1.5rem;">0</span> / <span id="totalCount">0</span></div>
+          <div class="stat-item">Đang xử lý: <span id="processingSlot" style="color: #ff9800">0</span></div>
+          <div class="stat-item">Số lần thử lại: <span id="retryCount" style="color: #f44336">0</span></div>
+          <div class="stat-item" style="opacity: 0.7">Tổng nỗ lực: <span id="attemptCount">0</span></div>
+        </div>
+        <div id="logArea" style="height: 200px; overflow-y: auto;">>> Đang chờ lệnh...</div>
+        <a href="/download" class="btn-download" id="downloadBtn" style="display: none">Tải Excel</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateCounts() {
+      const ho = document.getElementById("hoInput").value.split("\n").filter((x) => x.trim()).length;
+      const ten = document.getElementById("tenInput").value.split("\n").filter((x) => x.trim()).length;
+      document.getElementById("hoCount").innerText = `${ho} dòng`;
+      document.getElementById("tenCount").innerText = `${ten} dòng`;
+    }
+
+    async function startProcess() {
+      const hoList = document.getElementById("hoInput").value.split("\n").filter(x => x.trim());
+      const tenList = document.getElementById("tenInput").value.split("\n").filter(x => x.trim());
+      const quantity = parseInt(document.getElementById("quantity").value);
+      const concurrency = parseInt(document.getElementById("concurrency").value);
+      const maxRetries = parseInt(document.getElementById("maxRetries").value); // FIX 1: Lấy số lần thử lại
+      const isHeadless = document.getElementById("headlessCheck").checked;
+
+      if (hoList.length === 0 || tenList.length === 0 || isNaN(quantity)) {
+        alert("Vui lòng nhập đầy đủ thông tin!");
+        return;
+      }
+
+      const startBtn = document.getElementById("startBtn");
+      const logArea = document.getElementById("logArea");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      startBtn.disabled = true;
+      downloadBtn.style.display = "none";
+      logArea.innerHTML = ">> Đang khởi động luồng...";
+
+      const paypalAddress = document.getElementById("paypalAddress").value;
+      if (!paypalAddress) { alert("Vui lòng nhập Paypal!"); return; }
+
+      try {
+        await fetch("/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hoList, tenList, quantity, concurrency, isHeadless, maxRetries, paypalAddress }),
+        });
+
+        const interval = setInterval(async () => {
+          const res = await fetch("/status");
+          const status = await res.json();
+
+          // Cập nhật các con số mới
+          document.getElementById("successCount").innerText = status.success;
+          document.getElementById("totalCount").innerText = status.total;
+          document.getElementById("processingSlot").innerText = `${status.started} / ${status.total}`;
+          document.getElementById("retryCount").innerText = status.retries;
+          document.getElementById("attemptCount").innerText = status.attempts;
+
+          if (status.logs && status.logs.length > 0) {
+            logArea.innerHTML = status.logs.map(line => `<div>${line}</div>`).join("");
+            logArea.scrollTop = logArea.scrollHeight;
+          }
+
+          if (status.isRunning === false) {
+            clearInterval(interval);
+            startBtn.disabled = false;
+            downloadBtn.style.display = "inline-block";
+            downloadBtn.href = "/download?t=" + new Date().getTime();
+          }
+        }, 1000);
+      } catch (err) {
+        alert("Lỗi kết nối Server!");
+        startBtn.disabled = false;
+      }
+    }
+    </script>
+</body>
+
+</html>

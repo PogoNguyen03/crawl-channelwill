@@ -1,0 +1,47 @@
+{
+  "name": "shopify-automator",
+  "version": "1.0.0",
+  "description": "Công cụ tự động hóa tạo tài khoản Shopify",
+  "author": "Cwill",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.cwill.shopify",
+    "productName": "ShopifyAutomator",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}_v${version}.exe"
+    },
+    "asar": true,
+    "files": [
+      "**/*",
+      "!dist/*",
+      "!node_modules/puppeteer/.local-chromium/**/*"
+    ]
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "body-parser": "^2.2.2",
+    "ejs": "^4.0.1",
+    "electron-is-dev": "^3.0.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "puppeteer": "^24.35.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "user-agents": "^1.1.669"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}
